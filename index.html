@@ -1,0 +1,927 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Livery Builder Bible — GIMP & Trading Paints</title>
+<style>
+:root {
+  --bg:       #0d1117;
+  --surface:  #161b22;
+  --surface2: #1c2128;
+  --border:   #30363d;
+  --text:     #e6edf3;
+  --muted:    #7d8590;
+  --accent:   #c4a87a;
+  --green:    #3fb950;
+  --blue:     #58a6ff;
+  --red:      #f85149;
+  --yellow:   #e3b341;
+  --radius:   12px;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 15px;
+  line-height: 1.7;
+}
+body::before {
+  content: '';
+  position: fixed; inset: 0;
+  background-image:
+    linear-gradient(rgba(196,168,122,.015) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(196,168,122,.015) 1px, transparent 1px);
+  background-size: 52px 52px;
+  pointer-events: none; z-index: 0;
+}
+
+/* ── Header ── */
+header {
+  position: relative; z-index: 2;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 28px 40px;
+}
+.header-inner { max-width: 1100px; margin: 0 auto; }
+.header-tag {
+  font-size: 11px; font-weight: 700; letter-spacing: 1.5px;
+  text-transform: uppercase; color: var(--accent); margin-bottom: 6px;
+}
+header h1 { font-size: 28px; font-weight: 800; line-height: 1.2; }
+header h1 span { color: var(--accent); }
+.header-sub { color: var(--muted); font-size: 14px; margin-top: 8px; }
+
+/* ── Layout ── */
+.layout {
+  position: relative; z-index: 1;
+  display: flex;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 40px 24px;
+  gap: 40px;
+  align-items: flex-start;
+}
+
+/* ── Sidebar TOC ── */
+.toc {
+  width: 260px;
+  flex-shrink: 0;
+  position: sticky;
+  top: 24px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  max-height: calc(100vh - 48px);
+  overflow-y: auto;
+}
+.toc h3 {
+  font-size: 11px; font-weight: 700; letter-spacing: 1px;
+  text-transform: uppercase; color: var(--accent); margin-bottom: 14px;
+}
+.toc ul { list-style: none; }
+.toc li { margin-bottom: 2px; }
+.toc a {
+  color: var(--muted); text-decoration: none;
+  font-size: 13px; display: block;
+  padding: 4px 8px; border-radius: 6px;
+  transition: color .15s, background .15s;
+}
+.toc a:hover { color: var(--text); background: var(--surface2); }
+.toc .toc-section { color: var(--accent); font-weight: 700; font-size: 11px;
+  letter-spacing: .5px; text-transform: uppercase;
+  margin-top: 14px; margin-bottom: 4px; padding: 0 8px; }
+.toc .toc-sub { padding-left: 20px; }
+
+/* ── Main content ── */
+.content { flex: 1; min-width: 0; }
+
+/* ── Section ── */
+.section {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 32px 36px;
+  margin-bottom: 28px;
+}
+.section-tag {
+  font-size: 11px; font-weight: 700; letter-spacing: 1.5px;
+  text-transform: uppercase; color: var(--accent); margin-bottom: 8px;
+}
+.section > h2 {
+  font-size: 22px; font-weight: 800; margin-bottom: 20px;
+  padding-bottom: 14px; border-bottom: 1px solid var(--border);
+}
+h3 { font-size: 16px; font-weight: 700; color: var(--accent); margin: 24px 0 10px; }
+h4 { font-size: 14px; font-weight: 700; color: var(--yellow); margin: 18px 0 8px; }
+p { margin-bottom: 12px; }
+ul, ol { padding-left: 22px; margin-bottom: 12px; }
+li { margin-bottom: 6px; }
+
+/* ── Callouts ── */
+.tip, .warning, .note, .pro {
+  border-radius: 8px;
+  padding: 14px 18px;
+  margin: 18px 0;
+  font-size: 14px;
+  border-left: 3px solid;
+}
+.tip     { background: rgba(63,185,80,.08);  border-color: var(--green);  }
+.warning { background: rgba(248,81,73,.08);  border-color: var(--red);    }
+.note    { background: rgba(88,166,255,.08); border-color: var(--blue);   }
+.pro     { background: rgba(196,168,122,.08);border-color: var(--accent); }
+.tip::before     { content: '✅ TIP — ';    color: var(--green);  font-weight: 700; }
+.warning::before { content: '⚠️ WARNING — '; color: var(--red);    font-weight: 700; }
+.note::before    { content: '📌 NOTE — ';   color: var(--blue);   font-weight: 700; }
+.pro::before     { content: '⭐ PRO TIP — '; color: var(--accent); font-weight: 700; }
+
+/* ── Code / kbd ── */
+code {
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: 4px; padding: 1px 6px; font-size: 13px;
+  font-family: 'Cascadia Code', 'Consolas', monospace;
+  color: var(--accent);
+}
+kbd {
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: 4px; padding: 2px 7px; font-size: 12px;
+  font-family: inherit; color: var(--text);
+  box-shadow: 0 1px 0 var(--border);
+}
+.shortcut { display: inline-flex; gap: 4px; align-items: center; }
+
+/* ── Step list ── */
+.steps { list-style: none; padding: 0; counter-reset: step; }
+.steps li {
+  counter-increment: step;
+  padding: 12px 16px 12px 52px;
+  position: relative;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  margin-bottom: 8px;
+}
+.steps li::before {
+  content: counter(step);
+  position: absolute; left: 16px; top: 50%; transform: translateY(-50%);
+  width: 24px; height: 24px; border-radius: 50%;
+  background: var(--accent); color: #0d1117;
+  font-size: 12px; font-weight: 800;
+  display: flex; align-items: center; justify-content: center;
+}
+
+/* ── Table ── */
+table {
+  width: 100%; border-collapse: collapse;
+  font-size: 13px; margin: 16px 0;
+}
+th {
+  background: var(--surface2); color: var(--accent);
+  font-size: 11px; letter-spacing: .5px; text-transform: uppercase;
+  padding: 10px 14px; text-align: left;
+  border-bottom: 1px solid var(--border);
+}
+td {
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+tr:last-child td { border-bottom: none; }
+tr:hover td { background: var(--surface2); }
+
+/* ── Chip / badge ── */
+.badge {
+  display: inline-block; padding: 2px 9px; border-radius: 20px;
+  font-size: 11px; font-weight: 700; letter-spacing: .4px;
+}
+.badge-green  { background: rgba(63,185,80,.15);  color: var(--green);  border: 1px solid rgba(63,185,80,.3); }
+.badge-blue   { background: rgba(88,166,255,.12); color: var(--blue);   border: 1px solid rgba(88,166,255,.3); }
+.badge-red    { background: rgba(248,81,73,.12);  color: var(--red);    border: 1px solid rgba(248,81,73,.3); }
+.badge-gold   { background: rgba(196,168,122,.15);color: var(--accent); border: 1px solid rgba(196,168,122,.3); }
+.badge-yellow { background: rgba(227,179,65,.12); color: var(--yellow); border: 1px solid rgba(227,179,65,.3); }
+
+/* ── Workflow strip ── */
+.workflow {
+  display: flex; gap: 0; margin: 20px 0;
+  border-radius: 10px; overflow: hidden;
+  border: 1px solid var(--border);
+}
+.workflow-step {
+  flex: 1; padding: 14px 12px; text-align: center;
+  background: var(--surface2);
+  border-right: 1px solid var(--border);
+  font-size: 12px;
+}
+.workflow-step:last-child { border-right: none; }
+.workflow-step .ws-num {
+  display: block; font-size: 18px; font-weight: 800;
+  color: var(--accent); margin-bottom: 4px;
+}
+.workflow-step .ws-label { display: block; font-weight: 700; font-size: 13px; }
+.workflow-step .ws-sub { display: block; color: var(--muted); font-size: 11px; margin-top: 2px; }
+
+/* ── Responsive ── */
+@media (max-width: 860px) {
+  .layout { flex-direction: column; }
+  .toc { width: 100%; position: static; max-height: none; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="header-tag">Operation Motorsport — Reference Guide</div>
+    <h1>The <span>Livery Builder Bible</span></h1>
+    <p class="header-sub">A complete guide to designing iRacing liveries with GIMP and Trading Paints — from blank template to finished paint job.</p>
+  </div>
+</header>
+
+<div class="layout">
+
+  <!-- TOC -->
+  <nav class="toc">
+    <h3>Contents</h3>
+    <ul>
+      <div class="toc-section">Getting Started</div>
+      <li><a href="#s-overview">Overview &amp; Workflow</a></li>
+      <li><a href="#s-setup">Setting Up GIMP</a></li>
+      <li><a href="#s-templates">Understanding Templates</a></li>
+
+      <div class="toc-section">GIMP Techniques</div>
+      <li><a href="#s-layers">Layers &amp; Blend Modes</a></li>
+      <li><a href="#s-tools">Essential Tools</a></li>
+      <li><a href="#s-color">Colour &amp; Gradients</a></li>
+      <li><a href="#s-decals">Decals &amp; Sponsors</a></li>
+      <li><a href="#s-numbers">Numbers &amp; Text</a></li>
+      <li><a href="#s-textures">Textures &amp; Effects</a></li>
+      <li class="toc-sub"><a href="#s-export">Exporting from GIMP</a></li>
+
+      <div class="toc-section">Trading Paints</div>
+      <li><a href="#s-tp-overview">Platform Overview</a></li>
+      <li><a href="#s-tp-builder">Livery Builder</a></li>
+      <li><a href="#s-tp-upload">Uploading Custom Files</a></li>
+      <li><a href="#s-tp-publish">Publishing &amp; Sharing</a></li>
+
+      <div class="toc-section">Advanced</div>
+      <li><a href="#s-dds">DDS &amp; Spec Maps</a></li>
+      <li><a href="#s-consistency">Series Consistency</a></li>
+      <li><a href="#s-troubleshoot">Troubleshooting</a></li>
+      <li><a href="#s-shortcuts">Shortcut Reference</a></li>
+    </ul>
+  </nav>
+
+  <!-- Content -->
+  <main class="content">
+
+    <!-- Overview -->
+    <section class="section" id="s-overview">
+      <div class="section-tag">Chapter 1</div>
+      <h2>Overview &amp; Core Workflow</h2>
+
+      <p>Building a livery for iRacing is a two-tool process. <strong>GIMP</strong> handles all the actual painting — colours, decals, gradients, and fine detail work. <strong>Trading Paints</strong> handles delivery — it hosts your paint files, pushes them to iRacing, and lets other drivers see your livery in-sim without any file hunting.</p>
+
+      <p>The standard pipeline from blank to race-ready looks like this:</p>
+
+      <div class="workflow">
+        <div class="workflow-step"><span class="ws-num">1</span><span class="ws-label">Download</span><span class="ws-sub">Template from Trading Paints</span></div>
+        <div class="workflow-step"><span class="ws-num">2</span><span class="ws-label">Design</span><span class="ws-sub">Paint in GIMP</span></div>
+        <div class="workflow-step"><span class="ws-num">3</span><span class="ws-label">Export</span><span class="ws-sub">Save as TGA / DDS</span></div>
+        <div class="workflow-step"><span class="ws-num">4</span><span class="ws-label">Upload</span><span class="ws-sub">Trading Paints</span></div>
+        <div class="workflow-step"><span class="ws-num">5</span><span class="ws-label">Test</span><span class="ws-sub">Check in iRacing</span></div>
+      </div>
+
+      <h3>File Types at a Glance</h3>
+      <table>
+        <thead><tr><th>Format</th><th>Used For</th><th>Notes</th></tr></thead>
+        <tbody>
+          <tr><td><code>.tga</code></td><td>Standard car paint, helmet, suit</td><td>Most common upload format for Trading Paints</td></tr>
+          <tr><td><code>.dds</code></td><td>Car paint (alternative), spec maps</td><td>Smaller file, requires DDS plugin for GIMP</td></tr>
+          <tr><td><code>.xcf</code></td><td>GIMP native project file</td><td>Preserves all layers — always save your working file as XCF</td></tr>
+          <tr><td><code>.png</code></td><td>Preview images, decal source files</td><td>Use PNG for any source graphics imported into GIMP</td></tr>
+        </tbody>
+      </table>
+
+      <div class="note">iRacing car paints are named with a specific convention: <code>car_[carname].tga</code>. Trading Paints handles this renaming for you automatically when you upload.</div>
+    </section>
+
+    <!-- Setup -->
+    <section class="section" id="s-setup">
+      <div class="section-tag">Chapter 2</div>
+      <h2>Setting Up GIMP for Livery Work</h2>
+
+      <h3>Installing Required Plugins</h3>
+      <p>Before you open a template, install these two things:</p>
+      <ol>
+        <li><strong>GIMP DDS Plugin</strong> — lets GIMP open and save <code>.dds</code> files directly. Search "GIMP DDS plugin" for your GIMP version. In GIMP 2.10+ it may already be bundled; check <em>File → Export As</em> and look for DDS in the format list.</li>
+        <li><strong>Your fonts</strong> — install any racing/bold fonts to Windows before opening GIMP. GIMP reads system fonts on startup. Good free options: Orbitron, Exo 2, Barlow Condensed, Bebas Neue, Industry (Google Fonts).</li>
+      </ol>
+
+      <h3>Canvas &amp; Colour Settings</h3>
+      <ol class="steps">
+        <li>Open your downloaded template file (<em>File → Open</em>).</li>
+        <li>Check the canvas size matches the car. Most iRacing templates are <strong>2048×2048</strong> pixels. Some high-res templates are <strong>4096×2048</strong> or <strong>4096×4096</strong>. Check Image → Canvas Size to confirm.</li>
+        <li>Set colour mode to <strong>RGB</strong> (<em>Image → Mode → RGB</em>). Never work in Indexed or Greyscale.</li>
+        <li>Set precision to <strong>8-bit gamma</strong> unless you specifically need HDR (<em>Image → Precision</em>).</li>
+        <li>Turn on <strong>View → Snap to Guides</strong> if the template has guides.</li>
+      </ol>
+
+      <h3>Recommended GIMP Preferences</h3>
+      <table>
+        <thead><tr><th>Setting</th><th>Location</th><th>Recommended Value</th></tr></thead>
+        <tbody>
+          <tr><td>Default interpolation</td><td>Edit → Preferences → Tool Options</td><td>Cubic (smoother scaling)</td></tr>
+          <tr><td>Canvas colour</td><td>Edit → Preferences → Display</td><td>Dark grey — easier to see transparent areas</td></tr>
+          <tr><td>Undo history</td><td>Edit → Preferences → Environment</td><td>Minimum 50 steps</td></tr>
+          <tr><td>Layer thumbnails</td><td>Edit → Preferences → Interface</td><td>Large — helps identify layers fast</td></tr>
+        </tbody>
+      </table>
+
+      <div class="tip">Save your working file as <code>.xcf</code> early and often (<kbd>Ctrl</kbd>+<kbd>S</kbd>). XCF preserves every layer, group, guide, and channel. TGA/DDS exports are for iRacing only — your XCF is your master.</div>
+    </section>
+
+    <!-- Templates -->
+    <section class="section" id="s-templates">
+      <div class="section-tag">Chapter 3</div>
+      <h2>Understanding iRacing Templates</h2>
+
+      <h3>What Is a UV Template?</h3>
+      <p>A UV template is a flat 2D map of a 3D car's surface. Every pixel on the template maps to a specific point on the real car geometry. When iRacing loads your paint, it wraps the flat image back around the 3D model.</p>
+      <p>This means that:</p>
+      <ul>
+        <li>Straight lines in GIMP may appear curved on the car (especially around body panels)</li>
+        <li>Some areas of the template are stretched or compressed relative to how they look on the car</li>
+        <li>A design that looks great flat may need adjustments once you see it in-sim</li>
+      </ul>
+
+      <h3>Template Layers</h3>
+      <p>Most iRacing templates come with several pre-built layers. Never delete or flatten these — they are your map:</p>
+      <table>
+        <thead><tr><th>Layer</th><th>Purpose</th><th>What to Do</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Outlines / Panel Lines</strong></td><td>Shows where body panel edges, vents, and gaps are</td><td>Keep on top, set to <em>Multiply</em> or <em>Darken</em> blend mode</td></tr>
+          <tr><td><strong>AO / Shadow Layer</strong></td><td>Ambient occlusion — adds depth shadows</td><td>Keep at 50–80% opacity over your design, <em>Multiply</em> blend mode</td></tr>
+          <tr><td><strong>Livery Area Guides</strong></td><td>Coloured zones showing major panels</td><td>Use as reference, hide before exporting</td></tr>
+          <tr><td><strong>Background / Base</strong></td><td>Solid colour fill</td><td>Replace with your primary colour</td></tr>
+        </tbody>
+      </table>
+
+      <div class="warning">Always keep the AO (ambient occlusion) and panel line layers at the very top of your layer stack. If you paint over them, the car will look completely flat and fake in-sim.</div>
+
+      <h3>Where to Get Templates</h3>
+      <ul>
+        <li><strong>Trading Paints</strong> — <em>My Paints → Download Template</em> for any car in your garage. Best source.</li>
+        <li><strong>iRacing Paint Shop</strong> — in-game, limited selection</li>
+        <li><strong>iRacing Forums</strong> — community-made hi-res templates for specific cars</li>
+      </ul>
+
+      <h3>Template Resolution Guide</h3>
+      <table>
+        <thead><tr><th>Resolution</th><th>File Size</th><th>Best For</th></tr></thead>
+        <tbody>
+          <tr><td>2048×2048</td><td>~12 MB TGA</td><td>Standard — works for all iRacing graphics settings</td></tr>
+          <tr><td>4096×2048</td><td>~24 MB TGA</td><td>High detail — side panels get extra resolution</td></tr>
+          <tr><td>4096×4096</td><td>~48 MB TGA</td><td>Maximum detail — only visible at Ultra texture settings</td></tr>
+        </tbody>
+      </table>
+      <div class="pro">Design at the highest resolution your PC can handle comfortably, then scale down for upload. You'll get sharper edges and cleaner text by working big and shrinking.</div>
+    </section>
+
+    <!-- Layers -->
+    <section class="section" id="s-layers">
+      <div class="section-tag">Chapter 4</div>
+      <h2>Layers &amp; Blend Modes</h2>
+
+      <h3>The Golden Layer Stack</h3>
+      <p>A well-organised livery file follows a consistent layer order from top to bottom:</p>
+      <ol>
+        <li><span class="badge badge-red">TOP</span> Panel lines / outlines (Multiply, 100%)</li>
+        <li>AO shadow layer (Multiply, 60–80%)</li>
+        <li>Numbers &amp; driver name</li>
+        <li>Sponsor logos &amp; decals</li>
+        <li>Design accents (stripes, swooshes)</li>
+        <li>Primary colour blocks</li>
+        <li><span class="badge badge-blue">BOTTOM</span> Base colour fill</li>
+      </ol>
+
+      <div class="tip">Use <strong>Layer Groups</strong> (<em>right-click in Layers panel → New Layer Group</em>) to organise your work: one group for decals, one for design elements, one for base colours. Collapsing groups keeps the panel manageable.</div>
+
+      <h3>Essential Blend Modes for Liveries</h3>
+      <table>
+        <thead><tr><th>Mode</th><th>Effect</th><th>Best Used For</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Normal</strong></td><td>Standard — no blending</td><td>Base colours, logos, numbers</td></tr>
+          <tr><td><strong>Multiply</strong></td><td>Darkens — ignores white</td><td>AO layers, panel lines, shadows</td></tr>
+          <tr><td><strong>Screen</strong></td><td>Lightens — ignores black</td><td>Metallic highlights, glow effects</td></tr>
+          <tr><td><strong>Overlay</strong></td><td>Increases contrast — preserves texture</td><td>Adding wear/texture over base colour</td></tr>
+          <tr><td><strong>Soft Light</strong></td><td>Gentle contrast increase</td><td>Subtle colour tints over existing design</td></tr>
+          <tr><td><strong>Hard Light</strong></td><td>Strong contrast</td><td>Bold highlight/shadow stripes</td></tr>
+          <tr><td><strong>Color</strong></td><td>Applies only hue/saturation, keeps luminosity</td><td>Recolouring greyscale textures</td></tr>
+        </tbody>
+      </table>
+
+      <h3>Working with Transparency</h3>
+      <p>The alpha channel (transparency) is critical. A pixel that is fully transparent will show as the default car colour in iRacing — usually white or grey. Make sure your base colour layer has <strong>no transparency</strong> and covers the entire canvas.</p>
+      <ul>
+        <li>Add an alpha channel to any layer: <em>Layer → Transparency → Add Alpha Channel</em></li>
+        <li>To see transparent areas clearly: <em>View → Show → Canvas Grid</em> or check the checkerboard pattern</li>
+        <li>Flatten groups before export to merge transparent areas correctly</li>
+      </ul>
+    </section>
+
+    <!-- Tools -->
+    <section class="section" id="s-tools">
+      <div class="section-tag">Chapter 5</div>
+      <h2>Essential GIMP Tools</h2>
+
+      <h3>Selection Tools</h3>
+      <table>
+        <thead><tr><th>Tool</th><th>Shortcut</th><th>Use Case</th></tr></thead>
+        <tbody>
+          <tr><td>Rectangle Select</td><td><kbd>R</kbd></td><td>Clean panel blocks, door sections</td></tr>
+          <tr><td>Ellipse Select</td><td><kbd>E</kbd></td><td>Roundels, circular decal masks</td></tr>
+          <tr><td>Free Select (Lasso)</td><td><kbd>F</kbd></td><td>Custom shapes, stripes with angled ends</td></tr>
+          <tr><td>Fuzzy Select (Magic Wand)</td><td><kbd>U</kbd></td><td>Selecting same-colour areas on base layer</td></tr>
+          <tr><td>Select by Colour</td><td><kbd>Shift</kbd>+<kbd>O</kbd></td><td>Replacing a specific colour across the whole image</td></tr>
+          <tr><td>Paths Tool</td><td><kbd>B</kbd></td><td>Precise curves, complex stripe shapes — best for clean edges</td></tr>
+        </tbody>
+      </table>
+
+      <h3>Paint Tools</h3>
+      <table>
+        <thead><tr><th>Tool</th><th>Shortcut</th><th>Use Case</th></tr></thead>
+        <tbody>
+          <tr><td>Bucket Fill</td><td><kbd>Shift</kbd>+<kbd>B</kbd></td><td>Filling solid colour blocks and selections</td></tr>
+          <tr><td>Blend (Gradient)</td><td><kbd>L</kbd></td><td>Fades between colours on panels</td></tr>
+          <tr><td>Airbrush</td><td><kbd>A</kbd></td><td>Soft shading, subtle highlights on panels</td></tr>
+          <tr><td>Paintbrush</td><td><kbd>P</kbd></td><td>Freehand detail, touch-ups</td></tr>
+          <tr><td>Smudge</td><td><kbd>S</kbd></td><td>Blending colour transitions softly</td></tr>
+        </tbody>
+      </table>
+
+      <h3>Transform Tools</h3>
+      <table>
+        <thead><tr><th>Tool</th><th>Shortcut</th><th>Use Case</th></tr></thead>
+        <tbody>
+          <tr><td>Scale</td><td><kbd>Shift</kbd>+<kbd>T</kbd></td><td>Resizing decals and logos</td></tr>
+          <tr><td>Rotate</td><td><kbd>Shift</kbd>+<kbd>R</kbd></td><td>Angling sponsor logos</td></tr>
+          <tr><td>Perspective</td><td><kbd>Shift</kbd>+<kbd>P</kbd></td><td>Faking 3D placement of flat decals on curved surfaces</td></tr>
+          <tr><td>Shear</td><td><kbd>Shift</kbd>+<kbd>S</kbd></td><td>Slanting text or stripe shapes</td></tr>
+          <tr><td>Unified Transform</td><td><kbd>Shift</kbd>+<kbd>T</kbd></td><td>Scale + rotate + move in one tool</td></tr>
+        </tbody>
+      </table>
+
+      <div class="pro">When placing a logo, use <em>Scale Layer to Image Size</em> first so transforms have a fixed reference frame. Lock the layer aspect ratio (<kbd>chain icon</kbd> between W and H in the scale dialog) to prevent distortion.</div>
+    </section>
+
+    <!-- Colour -->
+    <section class="section" id="s-color">
+      <div class="section-tag">Chapter 6</div>
+      <h2>Colour &amp; Gradients</h2>
+
+      <h3>Choosing Colours</h3>
+      <p>iRacing renders your paint under dynamic lighting. Colours will look slightly different in bright sun vs. overcast vs. night conditions. Follow these rules to avoid nasty surprises:</p>
+      <ul>
+        <li><strong>Avoid pure white (255,255,255)</strong> — it blows out to glowing plastic. Use off-white like <code>#F0F0F0</code> or <code>#E8E8E8</code>.</li>
+        <li><strong>Avoid pure black (0,0,0)</strong> — it reads as flat and dead. Use dark charcoal <code>#1A1A1A</code> or <code>#111111</code>.</li>
+        <li><strong>Saturated colours hold better</strong> — mid-saturation colours look washed out in some lighting. Go slightly more saturated than you think you need.</li>
+        <li><strong>Test in grey</strong> — temporarily desaturate your design (<em>Colours → Hue-Saturation → Saturation to 0</em>) to check contrast and value structure before adding colour.</li>
+      </ul>
+
+      <h3>Creating Gradients</h3>
+      <ol class="steps">
+        <li>Select the Blend tool (<kbd>L</kbd>).</li>
+        <li>In Tool Options, click the gradient preview bar to open the Gradient Editor.</li>
+        <li>Create a new gradient or use a preset. For metallic effects, try: dark colour → light colour → dark colour.</li>
+        <li>Choose gradient type: <em>Linear</em> for stripes, <em>Radial</em> for roundels, <em>Conical</em> for wheel centres.</li>
+        <li>Draw the gradient by clicking and dragging on your canvas or selection. Hold <kbd>Ctrl</kbd> to snap to 15° angles.</li>
+      </ol>
+
+      <h3>Metallic Paint Effects</h3>
+      <p>True metallic paints are handled by the <strong>spec map</strong> (see the DDS chapter), but you can fake a metallic look using layers:</p>
+      <ol class="steps">
+        <li>Paint your base colour normally.</li>
+        <li>Add a new layer above it set to <strong>Screen</strong> blend mode.</li>
+        <li>On this layer, paint a very soft white-to-transparent gradient running diagonally across the panel (top-left to bottom-right).</li>
+        <li>Set layer opacity to 20–40%. This simulates the directional sheen of metallic paint.</li>
+      </ol>
+
+      <div class="note">The spec map controls actual in-game reflectivity. The above technique is a visual approximation useful when not using a spec map.</div>
+    </section>
+
+    <!-- Decals -->
+    <section class="section" id="s-decals">
+      <div class="section-tag">Chapter 7</div>
+      <h2>Decals &amp; Sponsor Logos</h2>
+
+      <h3>Sourcing Logo Files</h3>
+      <p>Always try to get logos in a vector-friendly format:</p>
+      <ul>
+        <li><strong>SVG</strong> — best. Open in Inkscape and export as PNG at high resolution (1000px+ wide).</li>
+        <li><strong>PNG with transparency</strong> — ideal for direct import into GIMP.</li>
+        <li><strong>JPEG</strong> — avoid if possible; no transparency, compression artefacts. If you must use one, remove the background with Fuzzy Select or the Scissors tool.</li>
+      </ul>
+
+      <h3>Importing a Decal</h3>
+      <ol class="steps">
+        <li>Go to <em>File → Open As Layers</em> and select your PNG logo file. It imports as a new layer on top.</li>
+        <li>Use the <strong>Scale Layer</strong> tool (<kbd>Shift</kbd>+<kbd>T</kbd>) to resize it. Always scale proportionally.</li>
+        <li>Use the <strong>Move</strong> tool (<kbd>M</kbd>) to position it.</li>
+        <li>If the logo has a white background, set the layer to <strong>Multiply</strong> blend mode — white disappears, colours remain. This is a quick workaround when you can't remove the background properly.</li>
+        <li>For a cleaner result, use <em>Colours → Colour to Alpha</em> to remove a solid background colour properly.</li>
+      </ol>
+
+      <h3>Removing Backgrounds Cleanly</h3>
+      <ol class="steps">
+        <li>Add an alpha channel to the layer (<em>Layer → Transparency → Add Alpha Channel</em>).</li>
+        <li>Use <strong>Select by Colour</strong> (<kbd>Shift</kbd>+<kbd>O</kbd>), click the background colour, adjust threshold in Tool Options (15–30 is usually right).</li>
+        <li>Grow the selection by 1px (<em>Select → Grow → 1px</em>) to catch anti-aliased edges.</li>
+        <li>Press <kbd>Delete</kbd> to remove the selection.</li>
+        <li>Repeat for any remaining background patches.</li>
+      </ol>
+
+      <div class="warning">Never scale a logo up beyond its source resolution — it will look blurry in-sim. If a PNG logo is too small, find a higher-res version or use an SVG source.</div>
+
+      <h3>Placing Logos on Curved Surfaces</h3>
+      <p>Doors, bonnets, and rear quarters curve on the 3D model. A perfectly flat rectangular logo in GIMP may look slightly warped on the car. To compensate:</p>
+      <ul>
+        <li>Use the <strong>Perspective Tool</strong> to add a subtle keystone effect if the surface narrows toward one end.</li>
+        <li>Use <strong>Distort → Curve Bend</strong> for logos that run along a rocker panel.</li>
+        <li>Always test in iRacing — minor warping is usually invisible at racing distances.</li>
+      </ul>
+    </section>
+
+    <!-- Numbers -->
+    <section class="section" id="s-numbers">
+      <div class="section-tag">Chapter 8</div>
+      <h2>Car Numbers &amp; Driver Text</h2>
+
+      <h3>Number Placement Conventions</h3>
+      <p>iRacing uses a separate number layer system but most teams also paint numbers into the livery itself for a cleaner look. Standard placement:</p>
+      <ul>
+        <li><strong>Doors (both sides)</strong> — primary number location. Centred vertically in the door panel.</li>
+        <li><strong>Roof</strong> — mandatory for some series, always present in endurance. Large, high-contrast for spotter calls.</li>
+        <li><strong>Bonnet (hood)</strong> — optional but common. Usually smaller than door numbers.</li>
+        <li><strong>Rear</strong> — optional, helps during close following.</li>
+      </ul>
+
+      <h3>Creating Number Plates</h3>
+      <ol class="steps">
+        <li>Create a new layer for the number background plate.</li>
+        <li>Use the <strong>Paths Tool</strong> or <strong>Rectangle/Ellipse Select</strong> to draw the plate shape.</li>
+        <li>Fill with your number plate colour (often contrasting — black plate on white car, white plate on dark car).</li>
+        <li>Use the <strong>Text Tool</strong> (<kbd>T</kbd>) to add the number. Use a bold, wide font — <em>Arial Black</em>, <em>Barlow Condensed ExtraBold</em>, or <em>Bebas Neue</em> all work well.</li>
+        <li>Merge the text and plate layers, then position as a unit.</li>
+      </ol>
+
+      <h3>Text Tool Tips</h3>
+      <ul>
+        <li>Change font size in the Tool Options bar — type the value directly for precision.</li>
+        <li>After placing text, convert it to a raster layer (<em>Layer → Flatten Image</em> or right-click → <em>Flatten Text Layer</em>) before applying transforms or filters.</li>
+        <li>Use <em>Filters → Light and Shadow → Drop Shadow</em> to add a subtle shadow for contrast on busy backgrounds.</li>
+        <li>Letter spacing: <em>Text Tool → Kerning</em> in Tool Options. Negative values tighten, positive widen.</li>
+      </ul>
+
+      <div class="tip">iRacing renders its own number overlay on top of your livery (the in-game number system). If you paint numbers into the livery as well, make sure they match your registered car number exactly to avoid conflicting displays.</div>
+    </section>
+
+    <!-- Textures -->
+    <section class="section" id="s-textures">
+      <div class="section-tag">Chapter 9</div>
+      <h2>Textures &amp; Visual Effects</h2>
+
+      <h3>Carbon Fibre</h3>
+      <ol class="steps">
+        <li>Create a new layer filled with dark grey (<code>#1A1A1A</code>).</li>
+        <li>Go to <em>Filters → Render → Pattern → Grid</em> and create a fine diagonal weave pattern, or use a downloaded carbon fibre PNG texture.</li>
+        <li>If using a downloaded texture, set its blend mode to <strong>Overlay</strong> or <strong>Soft Light</strong> over your base colour.</li>
+        <li>Reduce opacity to taste (40–70% is usually right).</li>
+        <li>Apply only to the areas you want carbon (hood, diffuser, mirror housings) using layer masks.</li>
+      </ol>
+
+      <h3>Layer Masks (Non-Destructive Editing)</h3>
+      <p>A layer mask lets you hide parts of a layer without deleting pixels — crucial for applying textures to specific areas.</p>
+      <ol class="steps">
+        <li>Select the texture layer, right-click → <em>Add Layer Mask → White (full opacity)</em>.</li>
+        <li>Click the mask thumbnail in the Layers panel to make it active (white border appears).</li>
+        <li>Paint black on the mask to hide, white to reveal. The texture only shows where the mask is white.</li>
+        <li>Use selections to mask precise panel areas — make a selection, then bucket-fill the mask black inside it.</li>
+      </ol>
+
+      <h3>Scratches &amp; Weathering</h3>
+      <ul>
+        <li>Add a layer on top set to <strong>Multiply</strong> at 15–30% opacity.</li>
+        <li>Use a grunge/scratches brush (many free brush packs available for GIMP) in dark grey.</li>
+        <li>Focus weathering on panel edges, wheel arches, splitters, and undertray.</li>
+        <li>Subtle is always better — heavy weathering looks out of place on a clean race car.</li>
+      </ul>
+
+      <h3>Gloss vs. Matte Finish</h3>
+      <p>The actual gloss level is controlled by the spec map (see Chapter 12). However, you can visually suggest matte by reducing highlights in your paint layer and avoiding bright gradients. A matte livery design typically uses flat colours with very little tonal variation.</p>
+    </section>
+
+    <!-- Export -->
+    <section class="section" id="s-export">
+      <div class="section-tag">Chapter 10</div>
+      <h2>Exporting from GIMP</h2>
+
+      <h3>Pre-Export Checklist</h3>
+      <ul>
+        <li>Template panel lines and AO layers are visible and on top</li>
+        <li>No hidden layers that should be visible (check by toggling layer group visibility)</li>
+        <li>Canvas size is correct (2048×2048 or 4096×4096 etc.)</li>
+        <li>Colour mode is RGB (<em>Image → Mode → RGB</em>)</li>
+        <li>All text layers are positioned correctly and readable</li>
+      </ul>
+
+      <h3>Exporting as TGA</h3>
+      <ol class="steps">
+        <li>Go to <em>File → Export As</em> (not <em>Save</em> — Save only writes XCF).</li>
+        <li>In the filename field, change the extension to <code>.tga</code>.</li>
+        <li>Click <strong>Export</strong>.</li>
+        <li>In the TGA options dialog: set <em>Compression</em> to <strong>None</strong> (uncompressed TGA works best with iRacing). Keep origin at <em>Bottom left</em> unless you see the image flipped.</li>
+        <li>Click <strong>Export</strong> again to confirm.</li>
+      </ol>
+
+      <h3>Exporting as DDS</h3>
+      <ol class="steps">
+        <li><em>File → Export As</em>, change extension to <code>.dds</code>.</li>
+        <li>In the DDS options: set format to <strong>DXT5</strong> (has alpha channel) or <strong>DXT1</strong> (no alpha — smaller file).</li>
+        <li>Generate mipmaps: <strong>Yes</strong> — this improves how the car looks at distance.</li>
+        <li>Click <strong>Export</strong>.</li>
+      </ol>
+
+      <div class="warning">Never use <em>File → Save As</em> for TGA or DDS — this will try to save as XCF. Always use <em>Export As</em>. GIMP will warn you if you accidentally try to close without exporting.</div>
+
+      <div class="tip">Keep your master XCF and the exported TGA in the same folder. Name them the same way: <code>OpMo_S13_Car17_v3.xcf</code> and <code>OpMo_S13_Car17_v3.tga</code>. Use version numbers so you can roll back.</div>
+    </section>
+
+    <!-- TP Overview -->
+    <section class="section" id="s-tp-overview">
+      <div class="section-tag">Chapter 11</div>
+      <h2>Trading Paints — Platform Overview</h2>
+
+      <p>Trading Paints is a third-party service that automates the distribution of custom liveries in iRacing. Without it, you'd need to manually copy paint files into each driver's local iRacing folder. With it, every driver running Trading Paints automatically downloads and sees your paint in real time during sessions.</p>
+
+      <h3>Account Structure</h3>
+      <ul>
+        <li><strong>Free account</strong> — one active paint per car, 2048px max resolution, community paints visible</li>
+        <li><strong>Pro account (paid)</strong> — unlimited active paints, 4096px support, team paints, private paints, priority hosting</li>
+      </ul>
+
+      <h3>How It Works in iRacing</h3>
+      <ol class="steps">
+        <li>You upload a paint to Trading Paints, linked to your iRacing customer ID and car type.</li>
+        <li>When another driver joins your session, the Trading Paints app running on their PC checks your iRacing ID.</li>
+        <li>It downloads your paint and places it in the correct local iRacing folder automatically.</li>
+        <li>The file is cached locally — subsequent sessions load instantly unless you've updated the paint.</li>
+      </ol>
+
+      <div class="note">Both you and the other driver need Trading Paints installed and running for custom paints to appear. Drivers without it will see the default car colour.</div>
+    </section>
+
+    <!-- TP Builder -->
+    <section class="section" id="s-tp-builder">
+      <div class="section-tag">Chapter 12</div>
+      <h2>The Trading Paints Livery Builder</h2>
+
+      <p>The Livery Builder is Trading Paints' browser-based design tool. It's great for quick, clean liveries without opening GIMP — but it has limits compared to full image editing. Think of it as a rapid prototyping tool.</p>
+
+      <h3>What the Builder Can Do</h3>
+      <ul>
+        <li>Apply base colours to individual panels</li>
+        <li>Add stripes, fades, and simple shapes</li>
+        <li>Upload your own logo/decal PNGs and position them</li>
+        <li>Set number style, font, and colour</li>
+        <li>Preview on a rotating 3D car model in real time</li>
+        <li>Export a finished TGA directly to your Trading Paints account</li>
+      </ul>
+
+      <h3>Builder Workflow</h3>
+      <ol class="steps">
+        <li>Log in to Trading Paints. Go to <em>My Paints → Create New Paint</em>.</li>
+        <li>Select your car from the dropdown.</li>
+        <li>Choose <strong>Use Livery Builder</strong>.</li>
+        <li>In the Builder, click any panel on the 3D preview to select it. A colour picker appears.</li>
+        <li>Build your design panel by panel. Use the <em>Layers</em> panel on the right to manage elements.</li>
+        <li>Upload logos via the <em>Decals</em> tab — PNG files with transparency only.</li>
+        <li>Set your car number style under the <em>Numbers</em> tab.</li>
+        <li>When finished, click <strong>Save &amp; Publish</strong>.</li>
+      </ol>
+
+      <h3>Builder vs. GIMP: When to Use Which</h3>
+      <table>
+        <thead><tr><th>Task</th><th>Builder</th><th>GIMP</th></tr></thead>
+        <tbody>
+          <tr><td>Quick base colour change</td><td><span class="badge badge-green">Builder</span></td><td></td></tr>
+          <tr><td>Simple stripe design</td><td><span class="badge badge-green">Builder</span></td><td></td></tr>
+          <tr><td>Complex multi-layer design</td><td></td><td><span class="badge badge-gold">GIMP</span></td></tr>
+          <tr><td>Carbon fibre / texture effects</td><td></td><td><span class="badge badge-gold">GIMP</span></td></tr>
+          <tr><td>Precise logo positioning</td><td></td><td><span class="badge badge-gold">GIMP</span></td></tr>
+          <tr><td>Team-consistent liveries</td><td></td><td><span class="badge badge-gold">GIMP</span></td></tr>
+          <tr><td>Prototyping colour schemes</td><td><span class="badge badge-green">Builder</span></td><td></td></tr>
+          <tr><td>Spec map / gloss control</td><td></td><td><span class="badge badge-gold">GIMP</span></td></tr>
+        </tbody>
+      </table>
+
+      <div class="pro">Use the Builder to prototype your colour scheme quickly — it gives instant 3D feedback. Screenshot your favourite result, then use it as a reference when building the final version in GIMP.</div>
+    </section>
+
+    <!-- Upload -->
+    <section class="section" id="s-tp-upload">
+      <div class="section-tag">Chapter 13</div>
+      <h2>Uploading Custom Files to Trading Paints</h2>
+
+      <h3>File Requirements</h3>
+      <table>
+        <thead><tr><th>Field</th><th>Requirement</th></tr></thead>
+        <tbody>
+          <tr><td>Format</td><td>TGA or DDS</td></tr>
+          <tr><td>Dimensions</td><td>Power of 2 — 2048×2048, 4096×4096, 2048×4096</td></tr>
+          <tr><td>Colour mode</td><td>RGB (not CMYK, not Indexed)</td></tr>
+          <tr><td>Max file size</td><td>~50 MB (TGA uncompressed at 4096 is ~48 MB — fine)</td></tr>
+          <tr><td>Alpha channel</td><td>Optional — only needed if you have transparency in the design</td></tr>
+        </tbody>
+      </table>
+
+      <h3>Upload Procedure</h3>
+      <ol class="steps">
+        <li>In Trading Paints, go to <em>My Paints → Upload Paint</em>.</li>
+        <li>Select the car type from the dropdown — <strong>this must match exactly</strong> or the paint won't apply correctly in-sim.</li>
+        <li>Click <strong>Choose File</strong> and select your TGA export.</li>
+        <li>Give it a name (internal reference — not shown to other drivers by default).</li>
+        <li>Click <strong>Upload</strong>. Processing takes 10–30 seconds.</li>
+        <li>Once live, click <strong>Set as Active</strong> to make it your current paint for that car.</li>
+      </ol>
+
+      <h3>Updating an Existing Paint</h3>
+      <p>When you improve a livery and re-export, you don't need to create a new entry. Go to the existing paint in <em>My Paints</em> and click <strong>Replace</strong>. This keeps the same paint ID, so any team references stay intact, and the Trading Paints app will automatically download the updated version for other drivers next session.</p>
+
+      <div class="warning">After uploading, open iRacing and jump into a test session to verify the paint loaded correctly. There can be a short delay (a few minutes) before the new file propagates to the Trading Paints CDN.</div>
+    </section>
+
+    <!-- Publish -->
+    <section class="section" id="s-tp-publish">
+      <div class="section-tag">Chapter 14</div>
+      <h2>Publishing, Sharing &amp; Team Paints</h2>
+
+      <h3>Making a Paint Public</h3>
+      <p>Public paints appear in the Trading Paints community gallery and can be downloaded by any driver for their own use. To publish:</p>
+      <ol class="steps">
+        <li>Go to the paint in <em>My Paints</em>.</li>
+        <li>Click <strong>Edit Details</strong>.</li>
+        <li>Set visibility to <strong>Public</strong>, add a description and tags.</li>
+        <li>Upload a preview image (screenshot from iRacing or the Builder's preview).</li>
+        <li>Click <strong>Save</strong>.</li>
+      </ol>
+
+      <h3>Team / Series Liveries</h3>
+      <p>For a league like OpMo where multiple drivers need matching liveries:</p>
+      <ul>
+        <li>Create a <strong>template livery</strong> in GIMP — base design with a placeholder car number and driver name layer.</li>
+        <li>For each driver, duplicate the GIMP XCF file, update the number and name layers, re-export, and upload under their account.</li>
+        <li>Use a consistent naming convention: <code>OpMo_S13_GTP_[CarNum].tga</code>.</li>
+        <li>With a Trading Paints Pro account, you can create <strong>Team Paints</strong> — one design applied across multiple accounts centrally.</li>
+      </ul>
+
+      <div class="tip">Give each driver a single-page instruction sheet: download link for the XCF template, step-by-step instructions for changing their number, and upload instructions. Reduces back-and-forth significantly.</div>
+    </section>
+
+    <!-- DDS -->
+    <section class="section" id="s-dds">
+      <div class="section-tag">Chapter 15</div>
+      <h2>DDS Files &amp; Spec Maps</h2>
+
+      <h3>What Is a Spec Map?</h3>
+      <p>A specular map (spec map) is a greyscale image the same resolution as your paint file that controls surface properties in iRacing:</p>
+      <ul>
+        <li><strong>Brightness = Reflectivity</strong> — white areas are highly reflective (gloss), black areas are matte/flat</li>
+        <li>Mid-grey = standard factory paint finish</li>
+        <li>You can make specific panels (carbon fibre, rubber) completely matte while keeping bodywork glossy</li>
+      </ul>
+
+      <h3>Creating a Simple Spec Map in GIMP</h3>
+      <ol class="steps">
+        <li>Duplicate your paint layer stack into a new GIMP window (<em>File → New</em>, same canvas size).</li>
+        <li>Fill the entire canvas with mid-grey (<code>#808080</code>) as your base — this is standard gloss.</li>
+        <li>On panels you want matte (carbon, black rubber, splitters): paint with dark grey to black (<code>#404040</code> to <code>#000000</code>).</li>
+        <li>On panels you want highly reflective (chrome trim, mirror glass): paint near-white (<code>#E0E0E0</code>).</li>
+        <li>Export as <code>car_[carname]_spec.dds</code> using DXT1 compression (no alpha needed).</li>
+        <li>Upload to Trading Paints alongside your main paint file — there's a separate spec map upload slot.</li>
+      </ol>
+
+      <div class="note">Not all cars in iRacing support spec maps equally. Newer car models have full PBR (physically-based rendering) materials and respond strongly. Older models may show minimal difference.</div>
+
+      <h3>Normal Maps</h3>
+      <p>Some advanced livery workflows include normal maps — blue-tinted images that simulate surface bumps and raised lettering without actual 3D geometry. These are rarely needed for standard livery work and require more advanced GIMP techniques (Normal Map plugin). Mention it here for awareness; skip until you're comfortable with spec maps first.</p>
+    </section>
+
+    <!-- Consistency -->
+    <section class="section" id="s-consistency">
+      <div class="section-tag">Chapter 16</div>
+      <h2>Series Consistency — OpMo House Style</h2>
+
+      <h3>Why Consistency Matters</h3>
+      <p>A league that looks cohesive on stream and in screenshots builds brand identity. Even if drivers have unique liveries, shared design elements tie them together.</p>
+
+      <h3>Elements Worth Standardising</h3>
+      <table>
+        <thead><tr><th>Element</th><th>Approach</th></tr></thead>
+        <tbody>
+          <tr><td>Logo placement</td><td>Same position on all cars — e.g. always top-left of front splitter</td></tr>
+          <tr><td>Series banner</td><td>A narrow strip (rocker panel or roof rail) in OpMo gold with "SEASON 13" text</td></tr>
+          <tr><td>Number font</td><td>Agree on one font family league-wide — drivers use same font, different colours</td></tr>
+          <tr><td>Class identification</td><td>Colour-coded elements — e.g. GTP has gold stripe, LMP2 has blue, GT3 has green</td></tr>
+          <tr><td>iRacing number system</td><td>Ensure all drivers set Trading Paints number style to match their painted number</td></tr>
+        </tbody>
+      </table>
+
+      <h3>GIMP Template File for Teams</h3>
+      <p>The best way to enforce consistency is to distribute a master GIMP XCF file to all drivers containing:</p>
+      <ul>
+        <li>The OpMo logo layer (locked, correct position)</li>
+        <li>The series banner layer (locked)</li>
+        <li>A "YOUR DESIGN HERE" placeholder layer group in the middle</li>
+        <li>AO and panel line layers at the top (locked)</li>
+        <li>Instructions in a text layer (hide before export)</li>
+      </ul>
+    </section>
+
+    <!-- Troubleshoot -->
+    <section class="section" id="s-troubleshoot">
+      <div class="section-tag">Chapter 17</div>
+      <h2>Troubleshooting Common Problems</h2>
+
+      <table>
+        <thead><tr><th>Problem</th><th>Likely Cause</th><th>Fix</th></tr></thead>
+        <tbody>
+          <tr><td>Paint appears white/default in-sim</td><td>Wrong car selected on upload, or Trading Paints app not running</td><td>Re-upload, select correct car. Ensure TP app is open before launching iRacing.</td></tr>
+          <tr><td>Paint looks blurry</td><td>Uploaded at too low resolution, or JPEG artefacts</td><td>Work at 2048+ px, export as TGA uncompressed.</td></tr>
+          <tr><td>Car looks flat, no depth</td><td>AO layer hidden or deleted</td><td>Restore AO layer at top of stack, Multiply blend mode.</td></tr>
+          <tr><td>Colours look wrong in-sim vs GIMP</td><td>Monitor colour profile mismatch, or iRacing post-processing</td><td>Adjust saturation +10–15% in GIMP before export. Check iRacing graphics — HDR/bloom affects perceived colour.</td></tr>
+          <tr><td>Text is blurry/pixelated</td><td>Text layer scaled up from too-small size</td><td>Delete text layer, re-add at native display size. Never enlarge rasterised text.</td></tr>
+          <tr><td>Logos have white halos</td><td>Background not removed before import</td><td>Use Colour to Alpha or Fuzzy Select to remove background properly.</td></tr>
+          <tr><td>Design looks great in GIMP but wrong on the car</td><td>UV distortion — the template is flat, the car is curved</td><td>Test in-sim early and often. Use Perspective/Warp tools to compensate.</td></tr>
+          <tr><td>GIMP crashes on export</td><td>File too large for available RAM</td><td>Merge layer groups before export (<em>Image → Flatten Image</em> on a copy), free RAM.</td></tr>
+          <tr><td>DDS export option not available</td><td>DDS plugin not installed</td><td>Install the GIMP DDS plugin for your GIMP version.</td></tr>
+          <tr><td>Other drivers don't see my paint</td><td>They don't have Trading Paints, or TP app not running on their side</td><td>Both parties need TP running. Nothing you can do server-side.</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- Shortcuts -->
+    <section class="section" id="s-shortcuts">
+      <div class="section-tag">Chapter 18</div>
+      <h2>Quick Shortcut Reference</h2>
+
+      <h3>GIMP Keyboard Shortcuts</h3>
+      <table>
+        <thead><tr><th>Action</th><th>Shortcut</th></tr></thead>
+        <tbody>
+          <tr><td>Save (XCF)</td><td><kbd>Ctrl</kbd>+<kbd>S</kbd></td></tr>
+          <tr><td>Export As (TGA/DDS)</td><td><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>E</kbd></td></tr>
+          <tr><td>Undo</td><td><kbd>Ctrl</kbd>+<kbd>Z</kbd></td></tr>
+          <tr><td>Redo</td><td><kbd>Ctrl</kbd>+<kbd>Y</kbd></td></tr>
+          <tr><td>Zoom In / Out</td><td><kbd>+</kbd> / <kbd>-</kbd></td></tr>
+          <tr><td>Fit canvas to window</td><td><kbd>Shift</kbd>+<kbd>Ctrl</kbd>+<kbd>E</kbd></td></tr>
+          <tr><td>New layer</td><td><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>N</kbd></td></tr>
+          <tr><td>Duplicate layer</td><td><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>D</kbd></td></tr>
+          <tr><td>Merge visible layers</td><td><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>M</kbd></td></tr>
+          <tr><td>Flatten image</td><td><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F</kbd></td></tr>
+          <tr><td>Deselect all</td><td><kbd>Shift</kbd>+<kbd>Ctrl</kbd>+<kbd>A</kbd></td></tr>
+          <tr><td>Invert selection</td><td><kbd>Ctrl</kbd>+<kbd>I</kbd></td></tr>
+          <tr><td>Fill selection with FG colour</td><td><kbd>Ctrl</kbd>+<kbd>,</kbd></td></tr>
+          <tr><td>Fill selection with BG colour</td><td><kbd>Ctrl</kbd>+<kbd>.</kbd></td></tr>
+          <tr><td>Colour picker (eyedropper)</td><td><kbd>O</kbd></td></tr>
+          <tr><td>Move tool</td><td><kbd>M</kbd></td></tr>
+          <tr><td>Text tool</td><td><kbd>T</kbd></td></tr>
+          <tr><td>Crop tool</td><td><kbd>Shift</kbd>+<kbd>C</kbd></td></tr>
+          <tr><td>Rotate layer 90° CW</td><td><em>Layer → Transform → Rotate 90° clockwise</em></td></tr>
+          <tr><td>Flip layer horizontal</td><td><em>Layer → Transform → Flip Horizontally</em></td></tr>
+        </tbody>
+      </table>
+
+      <h3>File Naming Convention (Recommended)</h3>
+      <table>
+        <thead><tr><th>File</th><th>Convention</th><th>Example</th></tr></thead>
+        <tbody>
+          <tr><td>GIMP working file</td><td><code>[league]_[season]_[car#]_v[n].xcf</code></td><td><code>OpMo_S13_17_v2.xcf</code></td></tr>
+          <tr><td>Paint export</td><td><code>[league]_[season]_[car#].tga</code></td><td><code>OpMo_S13_17.tga</code></td></tr>
+          <tr><td>Spec map</td><td><code>[league]_[season]_[car#]_spec.dds</code></td><td><code>OpMo_S13_17_spec.dds</code></td></tr>
+          <tr><td>Logo source</td><td><code>[sponsor]_[width]px.png</code></td><td><code>OpMo_logo_1000px.png</code></td></tr>
+        </tbody>
+      </table>
+    </section>
+
+  </main>
+</div>
+
+<footer style="position:relative;z-index:1;background:var(--surface);border-top:1px solid var(--border);text-align:center;padding:24px;color:var(--muted);font-size:12px;">
+  OpMo Livery Builder Bible · Operation Motorsport · Season 13
+</footer>
+
+</body>
+</html>
